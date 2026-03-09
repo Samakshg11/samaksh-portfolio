@@ -1,41 +1,46 @@
 import * as THREE from "three";
 import gsap from "gsap";
 
+let clearCharTimeline: (() => void) | null = null;
+let clearAllTimeline: (() => void) | null = null;
+
 export function setCharTimeline(
   character: THREE.Object3D<THREE.Object3DEventMap> | null,
   camera: THREE.PerspectiveCamera
 ) {
-  let intensity: number = 0;
-  setInterval(() => {
-    intensity = Math.random();
-  }, 200);
+  clearCharTimeline?.();
   const tl1 = gsap.timeline({
+    defaults: { ease: "none" },
     scrollTrigger: {
       trigger: ".landing-section",
       start: "top top",
       end: "bottom top",
-      scrub: true,
+      scrub: 0.65,
       invalidateOnRefresh: true,
     },
   });
   const tl2 = gsap.timeline({
+    defaults: { ease: "none" },
     scrollTrigger: {
       trigger: ".about-section",
       start: "center 55%",
       end: "bottom top",
-      scrub: true,
+      scrub: 0.75,
       invalidateOnRefresh: true,
     },
   });
   const tl3 = gsap.timeline({
+    defaults: { ease: "none" },
     scrollTrigger: {
       trigger: ".whatIDO",
       start: "top top",
       end: "bottom top",
-      scrub: true,
+      scrub: 0.6,
       invalidateOnRefresh: true,
     },
   });
+  const timelines: gsap.core.Timeline[] = [tl1, tl2, tl3];
+  let flickerTimeline: gsap.core.Timeline | null = null;
   let screenLight: any, monitor: any;
   character?.children.forEach((object: any) => {
     if (object.name === "Plane004") {
@@ -52,11 +57,14 @@ export function setCharTimeline(
       object.material.transparent = true;
       object.material.opacity = 0;
       object.material.emissive.set("#B0F5EA");
-      gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
-        emissiveIntensity: () => intensity * 8,
-        duration: () => Math.random() * 0.6,
-        delay: () => Math.random() * 0.1,
-      });
+      flickerTimeline = gsap.timeline({ repeat: -1, repeatRefresh: true }).to(
+        object.material,
+        {
+          emissiveIntensity: () => Math.random() * 8,
+          duration: () => Math.random() * 0.6,
+          delay: () => Math.random() * 0.1,
+        }
+      );
       screenLight = object;
     }
   });
@@ -91,8 +99,8 @@ export function setCharTimeline(
         .to(screenLight.material, { opacity: 1, duration: 0.8, delay: 4.5 }, 0)
         .fromTo(
           ".what-box-in",
-          { display: "none" },
-          { display: "flex", duration: 0.1, delay: 6 },
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.2, delay: 6, pointerEvents: "auto" },
           0
         )
         .fromTo(
@@ -127,49 +135,48 @@ export function setCharTimeline(
           end: "bottom top",
         },
       });
-      tM2.to(".what-box-in", { display: "flex", duration: 0.1, delay: 0 }, 0);
+      timelines.push(tM2);
+      tM2.to(".what-box-in", { autoAlpha: 1, pointerEvents: "auto", duration: 0.2 }, 0);
     }
   }
+
+  clearCharTimeline = () => {
+    timelines.forEach((timeline) => timeline.kill());
+    flickerTimeline?.kill();
+  };
+
+  return clearCharTimeline;
 }
 
 export function setAllTimeline() {
+  clearAllTimeline?.();
   const careerTimeline = gsap.timeline({
+    defaults: { ease: "none" },
     scrollTrigger: {
       trigger: ".career-section",
       start: "top 30%",
       end: "100% center",
-      scrub: true,
+      scrub: 0.65,
       invalidateOnRefresh: true,
     },
   });
   careerTimeline
     .fromTo(
       ".career-timeline",
-      { maxHeight: "10%" },
-      { maxHeight: "100%", duration: 0.5 },
-      0
-    )
-
-    .fromTo(
-      ".career-timeline",
-      { opacity: 0 },
-      { opacity: 1, duration: 0.1 },
+      { scaleY: 0.1, opacity: 0.25, transformOrigin: "top center" },
+      { scaleY: 1, opacity: 1, duration: 0.6 },
       0
     )
     .fromTo(
       ".career-info-box",
-      { opacity: 0 },
-      { opacity: 1, stagger: 0.1, duration: 0.5 },
+      { autoAlpha: 0, y: 24 },
+      { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.55 },
       0
     )
     .fromTo(
       ".career-dot",
-      { animationIterationCount: "infinite" },
-      {
-        animationIterationCount: "1",
-        delay: 0.3,
-        duration: 0.1,
-      },
+      { scale: 0.85, autoAlpha: 0.55 },
+      { scale: 1, autoAlpha: 1, duration: 0.5 },
       0
     );
 
@@ -188,4 +195,10 @@ export function setAllTimeline() {
       0
     );
   }
+
+  clearAllTimeline = () => {
+    careerTimeline.kill();
+  };
+
+  return clearAllTimeline;
 }

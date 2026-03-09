@@ -33,11 +33,15 @@
   color: var(--accentColor);
 }
 .what-box-in {
+  display: flex;
   flex-direction: column;
   height: 500px;
   margin-left: 200px;
   position: relative;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: opacity, transform;
 }
 .what-content {
   width: 450px;

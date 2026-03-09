@@ -10,27 +10,50 @@ const Loading = ({ percent }: { percent: number }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  if (percent >= 100) {
-    setTimeout(() => {
+  useEffect(() => {
+    if (percent < 100 || loaded) return;
+    const loadedDelay = setTimeout(() => {
       setLoaded(true);
-      setTimeout(() => {
-        setIsLoaded(true);
-      }, 1000);
     }, 600);
-  }
+    return () => {
+      clearTimeout(loadedDelay);
+    };
+  }, [percent, loaded]);
 
   useEffect(() => {
+    if (!loaded || isLoaded) return;
+    const revealDelay = setTimeout(() => {
+      setIsLoaded(true);
+    }, 1000);
+    return () => {
+      clearTimeout(revealDelay);
+    };
+  }, [loaded, isLoaded]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    let isCancelled = false;
+    let hideTimeout: ReturnType<typeof setTimeout> | null = null;
+
     import("./utils/initialFX").then((module) => {
-      if (isLoaded) {
-        setClicked(true);
-        setTimeout(() => {
-          if (module.initialFX) {
-            module.initialFX();
-          }
+      if (isCancelled) return;
+      setClicked(true);
+      hideTimeout = setTimeout(() => {
+        if (isCancelled) return;
+        try {
+          module.initialFX?.();
+        } catch (error) {
+          console.error("initialFX failed:", error);
+        } finally {
           setIsLoading(false);
-        }, 900);
-      }
+        }
+      }, 900);
     });
+
+    return () => {
+      isCancelled = true;
+      if (hideTimeout) clearTimeout(hideTimeout);
+    };
   }, [isLoaded]);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
@@ -94,8 +117,10 @@ export default Loading;
 
 export const setProgress = (setLoading: (value: number) => void) => {
   let percent: number = 0;
+  let stopped = false;
 
   let interval = setInterval(() => {
+    if (stopped) return;
     if (percent <= 50) {
       let rand = Math.round(Math.random() * 5);
       percent = percent + rand;
@@ -103,6 +128,7 @@ export const setProgress = (setLoading: (value: number) => void) => {
     } else {
       clearInterval(interval);
       interval = setInterval(() => {
+        if (stopped) return;
         percent = percent + Math.round(Math.random());
         setLoading(percent);
         if (percent > 91) {
@@ -113,14 +139,22 @@ export const setProgress = (setLoading: (value: number) => void) => {
   }, 100);
 
   function clear() {
+    stopped = true;
     clearInterval(interval);
     setLoading(100);
   }
 
+  function stop() {
+    stopped = true;
+    clearInterval(interval);
+  }
+
   function loaded() {
     return new Promise<number>((resolve) => {
+      stopped = false;
       clearInterval(interval);
       interval = setInterval(() => {
+        if (stopped) return;
         if (percent < 100) {
           percent++;
           setLoading(percent);
@@ -131,5 +165,5 @@ export const setProgress = (setLoading: (value: number) => void) => {
       }, 2);
     });
   }
-  return { loaded, percent, clear };
+  return { loaded, percent, clear, stop };
 };

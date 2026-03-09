@@ -10,6 +10,9 @@
   margin: auto;
   margin-bottom: 250px;
   padding: 120px 0px;
+  will-change: transform, opacity;
+  content-visibility: auto;
+  contain-intrinsic-size: 900px;
 }
 
 .career-section h2 {
@@ -36,12 +39,14 @@
   display: flex;
   flex-direction: column;
   margin: 0px auto;
+  will-change: transform, opacity;
 }
 
 .career-info-box {
   display: flex;
   justify-content: space-between;
   margin-bottom: 50px;
+  will-change: transform, opacity;
 }
 
 .career-info-box p {
@@ -93,7 +98,8 @@
       #14b8a6 20%,
       var(--accentColor) 50%,
       transparent 95%);
-  max-height: 0%;
+  transform-origin: top center;
+  will-change: transform, opacity;
 }
 
 .career-dot {
@@ -105,41 +111,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50px;
-  box-shadow: 0px 0px 5px 2px #67e8f9, 0px 0px 15px 8px #5eead4,
-    0px 0px 110px 20px #a5f3fc;
-  animation: timeline 0.8s linear infinite forwards;
-}
-
-@keyframes timeline {
-
-  10%,
-  20%,
-  50%,
-  70%,
-  90% {
-    box-shadow: 0px 0px 5px 2px #67e8f9;
-  }
-
-  10%,
-  30%,
-  0%,
-  100%,
-  64%,
-  80% {
-    box-shadow: 0px 0px 5px 2px #67e8f9, 0px 0px 15px 5px #5eead4,
-      0px 0px 110px 20px #a5f3fc;
-  }
-}
-
-@keyframes timeline2 {
-  0% {
-    box-shadow: 0px 0px 5px 2px #67e8f9;
-  }
-
-  100% {
-    box-shadow: 0px 0px 5px 2px #67e8f9, 0px 0px 15px 5px #5eead4,
-      0px 0px 110px 20px #a5f3fc;
-  }
+  box-shadow: 0px 0px 4px 1px #67e8f9, 0px 0px 10px 5px #5eead480;
+  will-change: transform, opacity;
 }
 
 @media only screen and (max-width: 1400px) {
